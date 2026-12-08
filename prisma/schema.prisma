@@ -1,0 +1,1264 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                          String                 @id @default(cuid())
+  name                        String?
+  email                       String                 @unique
+  password                    String
+  role                        Role                   @default(CONSUMER)
+  createdAt                   DateTime               @default(now())
+  updatedAt                   DateTime               @updatedAt
+  phone                       String?
+  lastActiveAt                DateTime?
+  lastLoginAt                 DateTime?
+  accountLockedUntil          DateTime?
+  failedLoginAttempts         Int                    @default(0)
+  lastFailedLoginAt           DateTime?
+  uniqueId                    String?                @unique
+  companyName                 String?
+  billingInfo                 BillingInfo?
+  consumerBookings            Booking[]              @relation("ConsumerBookings")
+  providerBookings            Booking[]              @relation("ProviderBookings")
+  clientCalendarBookings      CalendarBooking[]      @relation("ClientCalendarBookings")
+  providerCalendarBookings    CalendarBooking[]      @relation("ProviderCalendarBookings")
+  receivedFiles               ChatFile[]             @relation("ReceivedFiles")
+  sentFiles                   ChatFile[]             @relation("SentFiles")
+  clientNotifications         ClientNotification[]   @relation("ClientNotifications")
+  ownedProjects               ClientProject[]        @relation("ClientOwnedProjects")
+  clientRequirements          ClientRequirements?
+  consumerProfile             ConsumerProfile?
+  clientConversations         Conversation[]         @relation("ClientConversations")
+  expertConversations         Conversation[]         @relation("ExpertConversations")
+  expertBanking               ExpertBanking?
+  extensionRequestsAsClient   ExtensionRequest[]     @relation("ExtensionRequestClient")
+  extensionRequestsAsProvider ExtensionRequest[]     @relation("ExtensionRequestProvider")
+  clientFeedback              Feedback[]             @relation("ClientFeedback")
+  expertFeedback              Feedback[]             @relation("ExpertFeedback")
+  expertInterviews            InterviewResult[]      @relation("ExpertInterviews")
+  jobApplications             JobApplication[]       @relation("JobApplications")
+  externalJobApplications     ExternalJobApplication[] @relation("ExternalJobApplications")
+  clientMatches               Match[]                @relation("ClientMatches")
+  providerMatches             Match[]                @relation("ProviderMatches")
+  matchmakingRequests         MatchmakingRequest[]
+  receivedMessages            Message[]              @relation("ReceivedMessages")
+  sentMessages                Message[]              @relation("SentMessages")
+  notifications               Notification[]
+  receivedPayments            Payment[]              @relation("ReceivedPayments")
+  sentPayments                Payment[]              @relation("SentPayments")
+  clientProjects              Project[]              @relation("ClientProjects")
+  providerProjects            Project[]              @relation("ProviderProjects")
+  clientProposals             ProjectProposal[]      @relation("ClientProposals")
+  providerProposals           ProjectProposal[]      @relation("ProviderProposals")
+  availability                ProviderAvailability[]
+  providerProfile             ProviderProfile?
+  savedExperts                SavedExpert[]          @relation("SavedExperts")
+  savedByConsumers            SavedExpert[]          @relation("SavedByConsumers")
+  supportQueries              SupportQuery[]
+  tdsLedgers                  TDSLedger[]
+  timesheetsAsClient          Timesheet[]            @relation("TimesheetClient")
+  timesheetsAsProvider        Timesheet[]            @relation("TimesheetProvider")
+  expertTransfers             Transfer[]
+  worksheetsAsClient          Worksheet[]            @relation("WorksheetClient")
+  worksheetsAsProvider        Worksheet[]            @relation("WorksheetProvider")
+  adminEmailTemplates         AdminEmailTemplate[]
+  aiMatchSessions             AiMatchSession[]
+}
+
+/// Admin-managed list: these emails cannot register as client/expert or sign in except ADMIN accounts.
+model EmailBlacklist {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  reason        String?
+  createdAt     DateTime @default(now())
+  createdById   String?
+}
+
+model ProviderProfile {
+  id                   String         @id @default(cuid())
+  userId               String         @unique
+  bio                  String
+  createdAt            DateTime       @default(now())
+  expertise            String
+  location             String
+  updatedAt            DateTime       @updatedAt
+  videoUrl             String?
+  cvUrl                String?
+  yearsOfExperience    Int?
+  subdomains           Json?
+  subdomainLevels      Json?
+  status               ProviderStatus @default(PENDING)
+  isApproved           Boolean        @default(false)
+  cvContent            String?
+  cvFileName           String?
+  cvFileSize           Int?
+  cvUploadedAt         DateTime?
+  cvData               Bytes?
+  experience           Json
+  socials              Json
+  industry             Json
+  coreCapability       String?
+  positioningStatement String?
+  tonePreference       String?
+  engagementModels     Json?
+  industryExpertise    Json?
+  languages            Json?
+  mainDomain           String?
+  mobileNumber         String?
+  ndaAccepted          Boolean?       @default(false)
+  rateRange            Json?
+  subSpecialities      Json?
+  timeCommitment       String?
+  topExperiences       Json?
+  travelWillingness    String?
+  engagementType       String?
+  generalAvailability  String?
+  infoAccuracyAccepted Boolean?       @default(false)
+  vettingStep          Int?           @default(0)
+  advisoryTypes        Json?
+  certifications       Json?
+  skills               Json?
+  projectDetails       Json?
+  education            Json?
+  profileImageUrl      String?
+  user                 User           @relation(fields: [userId], references: [id])
+  autoPopulateJobs     AutoPopulateJob[]
+}
+
+model AutoPopulateJob {
+  id          String               @id @default(cuid())
+  providerId  String
+  status      AutoPopulateJobStatus @default(QUEUED)
+  attempts    Int                  @default(0)
+  maxAttempts Int                  @default(3)
+  error       String?
+  lockedAt    DateTime?
+  leaseUntil  DateTime?
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  provider ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@index([status, leaseUntil])
+  @@index([createdAt])
+}
+
+model AdminEmailTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  subject     String
+  body        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
+
+  @@index([createdById])
+  @@index([name])
+}
+
+model ConsumerProfile {
+  id           String                @id @default(cuid())
+  userId       String                @unique
+  needs        String?
+  createdAt    DateTime              @default(now())
+  onboarded    Boolean               @default(false)
+  updatedAt    DateTime              @updatedAt
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requirements ConsumerRequirements?
+
+  @@index([userId])
+}
+
+model ConsumerRequirements {
+  id                String          @id @default(cuid())
+  consumerProfileId String          @unique
+  lookingFor        String
+  preferredSectors  String[]
+  projectDetails    String
+  timeline          String
+  budgetRange       String
+  expertiseLevel    String
+  startDate         DateTime
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  engagementStyle   String?
+  industry          String?
+  projectType       String?
+  skills            String[]
+  talentTypes       String[]
+  consumerProfile   ConsumerProfile @relation(fields: [consumerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([consumerProfileId])
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  content        String
+  createdAt      DateTime      @default(now())
+  expiresAt      DateTime?
+  senderId       String
+  receiverId     String
+  isRead         Boolean       @default(false)
+  type           String?
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  receiver       User          @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  sender         User          @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([isRead])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([conversationId])
+}
+
+model Conversation {
+  id            String      @id
+  clientId      String
+  expertId      String
+  projectId     String?
+  lastMessageAt DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  client        User        @relation("ClientConversations", fields: [clientId], references: [id], onDelete: Cascade)
+  expert        User        @relation("ExpertConversations", fields: [expertId], references: [id], onDelete: Cascade)
+  project       Project?    @relation(fields: [projectId], references: [id])
+  messages      Message[]
+  timesheets    Timesheet[]
+
+  @@index([clientId])
+  @@index([expertId])
+  @@index([lastMessageAt])
+}
+
+model ProjectProposal {
+  id             String         @id @default(cuid())
+  clientId       String
+  providerId     String
+  title          String
+  description    String
+  deliverables   Json?
+  timeline       String?
+  budget         String?
+  status         ProposalStatus @default(PENDING)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  projectDetails Json?
+  client         User           @relation("ClientProposals", fields: [clientId], references: [id])
+  provider       User           @relation("ProviderProposals", fields: [providerId], references: [id])
+
+  @@index([clientId])
+  @@index([providerId])
+  @@index([status])
+}
+
+model ChatFile {
+  id         String   @id @default(cuid())
+  senderId   String
+  receiverId String
+  fileName   String
+  fileUrl    String
+  fileSize   Int
+  fileType   String
+  messageId  String?
+  createdAt  DateTime @default(now())
+  fileData   Bytes?
+  receiver   User     @relation("ReceivedFiles", fields: [receiverId], references: [id])
+  sender     User     @relation("SentFiles", fields: [senderId], references: [id])
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([messageId])
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  providerId String
+  consumerId String
+  bookingId  String?
+  amount     Float
+  status     PaymentStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  booking    Booking?      @relation(fields: [bookingId], references: [id])
+  consumer   User          @relation("ReceivedPayments", fields: [consumerId], references: [id])
+  provider   User          @relation("SentPayments", fields: [providerId], references: [id])
+
+  @@index([providerId])
+  @@index([consumerId])
+  @@index([bookingId])
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  providerId String
+  consumerId String
+  status     BookingStatus @default(PENDING)
+  startDate  DateTime
+  endDate    DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  consumer   User          @relation("ConsumerBookings", fields: [consumerId], references: [id])
+  provider   User          @relation("ProviderBookings", fields: [providerId], references: [id])
+  payments   Payment[]
+
+  @@index([providerId])
+  @@index([consumerId])
+}
+
+model Match {
+  id           String      @id @default(cuid())
+  providerId   String
+  clientId     String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  status       MatchStatus @default(PENDING)
+  matchReasons String[]
+  matchScore   Float?
+  isBookmarked Boolean     @default(false)
+  lastViewedAt DateTime?
+  viewCount    Int         @default(0)
+  clientNotes  String?
+  matchDetails Json?
+  client       User        @relation("ClientMatches", fields: [clientId], references: [id])
+  provider     User        @relation("ProviderMatches", fields: [providerId], references: [id])
+
+  @@index([providerId])
+  @@index([clientId])
+  @@index([clientId, status])
+}
+
+model Project {
+  id                       String               @id @default(cuid())
+  title                    String
+  description              String
+  status                   ProjectStatus        @default(IN_PROGRESS)
+  startDate                DateTime
+  endDate                  DateTime
+  budget                   Float
+  progress                 Int                  @default(0)
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  providerId               String?
+  clientId                 String
+  isSecurityDepositPaid    Boolean              @default(false)
+  securityDepositAmount    Float?
+  securityDepositOrderId   String?              @unique
+  securityDepositPaidAt    DateTime?
+  securityDepositRequired  Boolean              @default(false)
+  clientUniqueId           String?
+  expertUniqueId           String?
+  contractSignedByClient   Boolean              @default(false)
+  contractSignedByProvider Boolean              @default(false)
+  conversations            Conversation[]
+  extensionRequests        ExtensionRequest[]
+  feedback                 Feedback[]
+  gatewayPayments          GatewayPayment[]
+  client                   User                 @relation("ClientProjects", fields: [clientId], references: [id])
+  provider                 User?                @relation("ProviderProjects", fields: [providerId], references: [id])
+  deliverables             ProjectDeliverable[]
+  securityPayments         SecurityPayment[]
+
+  @@index([providerId])
+  @@index([clientId])
+}
+
+model ClientProject {
+  id                 String    @id @default(cuid())
+  clientId           String
+  title              String
+  description        String
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  budget             String?
+  companyName        String?
+  companyRole        String?
+  companyWebsite     String?
+  deliverables       Json?
+  domains            String[]
+  duration           String?
+  endDate            DateTime?
+  engagementModel    String?
+  expertiseLevel     String?
+  projectDescription String?
+  roles              String[]
+  startDate          DateTime?
+  companyStage       String?
+  constraints        String?
+  domain             String?
+  links              String?
+  primaryGoals       String?
+  serviceType        String?
+  targetAudience     String?
+  techStack          String?
+  client             User      @relation("ClientOwnedProjects", fields: [clientId], references: [id])
+
+  @@index([clientId])
+}
+
+model SupportQuery {
+  id         String      @id @default(cuid())
+  userId     String
+  subject    String
+  message    String
+  status     QueryStatus @default(PENDING)
+  response   String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  resolvedAt DateTime?
+  user       User        @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ClientRequirements {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  domains         String[]
+  subdomains      Json
+  subdomainLevels Json
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  engagementStyle String?
+  industry        String?
+  projectType     String?
+  skills          String[]
+  talentTypes     String[]
+  companyName     String?
+  companyWebsite  String?
+  duration        String?
+  engagementModel String?
+  urgency         String?
+  companyRole     String?
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MatchmakingRequest {
+  id               String    @id @default(cuid())
+  userId           String
+  requirements     String
+  projectDetails   String
+  domains          String[]
+  subdomains       Json
+  subdomainLevels  Json
+  expertiseLevel   String
+  timeline         String
+  budgetRange      String
+  startDate        DateTime?
+  matchedProviders String[]
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+/// Consumer AI matchmaking chat sessions (sidebar history + full result snapshots).
+model AiMatchSession {
+  id             String   @id @default(cuid())
+  userId         String
+  title          String   @default("New search")
+  messages       Json     @default("[]")
+  latestSnapshot Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, updatedAt])
+}
+
+model Timesheet {
+  id              String                  @id @default(cuid())
+  providerId      String
+  clientId        String
+  projectId       String?
+  blocks          Json
+  status          String
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  metadata        Json?
+  approvalStatus  TimesheetApprovalStatus @default(PENDING)
+  approvedAt      DateTime?
+  approvedBy      String?
+  billableAmount  Float?
+  conversationId  String?
+  deliverableId   String?
+  gatewayPayments GatewayPayment[]
+  client          User                    @relation("TimesheetClient", fields: [clientId], references: [id])
+  conversation    Conversation?           @relation(fields: [conversationId], references: [id])
+  provider        User                    @relation("TimesheetProvider", fields: [providerId], references: [id])
+  worksheets      Worksheet[]
+}
+
+model Worksheet {
+  id          String    @id @default(cuid())
+  timesheetId String
+  providerId  String
+  clientId    String
+  logs        Json
+  status      String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  client      User      @relation("WorksheetClient", fields: [clientId], references: [id])
+  provider    User      @relation("WorksheetProvider", fields: [providerId], references: [id])
+  timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+}
+
+model DemoLead {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String?
+  phone     String?
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model LandingSearchLead {
+  id          String   @id @default(cuid())
+  query       String
+  placement   String   @default("landing_hero")
+  userId      String?
+  createdAt   DateTime @default(now())
+  landingPath String?
+  userAgent   String?
+  ipHash      String?
+
+  @@index([createdAt])
+  @@index([placement, createdAt])
+}
+
+model ProviderAvailability {
+  id          String   @id @default(cuid())
+  userId      String
+  dayOfWeek   Int
+  startTime   String
+  endTime     String
+  isRecurring Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayOfWeek, startTime, endTime])
+}
+
+model ProviderBlackoutDate {
+  id        String   @id @default(cuid())
+  userId    String
+  date      DateTime
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, date])
+}
+
+model ProviderSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  isVisibleInSearch  Boolean  @default(true)
+  timezone           String   @default("UTC")
+  autoAcceptBookings Boolean  @default(false)
+  bookingBuffer      Int      @default(30)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Job {
+  id                 String           @id @default(cuid())
+  clientId           String
+  title              String
+  category           String
+  subcategory        String
+  projectType        ProjectType?
+  description        String
+  deliverables       Json?
+  seniority          SeniorityLevel?
+  skills             Json?
+  scopeSize          ScopeSize?
+  collaborationModes Json?
+  engagementModel    EngagementModel?
+  budgetFixedAmount  Int?
+  hourlyMinRate      Int?
+  hourlyMaxRate      Int?
+  billingCadence     BillingCadence?
+  startDate          DateTime?
+  expectedDuration   String?
+  timeZonePref       String?
+  overlapPercent     Int?
+  screeningQuestions Json?
+  requireCvPortfolio Boolean          @default(false)
+  attachments        Json?
+  ndaRequired        Boolean          @default(false)
+  companyName        String?
+  visibility         Visibility
+  status             JobStatus        @default(DRAFT)
+  postedAt           DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  aboutCompany       String?
+  compensationMax    Int?
+  compensationMin    Int?
+  location           String?
+  preferredSkills    Json?
+  yearsOfExperience  Int?
+  applications       JobApplication[]
+
+  @@index([clientId, status, visibility])
+  @@index([status, postedAt])
+}
+
+model JobApplication {
+  id          String               @id @default(cuid())
+  jobId       String?
+  expertId    String
+  coverLetter String
+  links       Json?
+  attachment  Json?
+  ndaAccepted Boolean              @default(false)
+  status      ApplicationStatus    @default(APPLIED)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  bidAmount   Int?
+  expert      User                 @relation("JobApplications", fields: [expertId], references: [id], onDelete: Cascade)
+  job         Job?                 @relation(fields: [jobId], references: [id])
+  files       JobApplicationFile[]
+
+  @@index([expertId, status])
+}
+
+model JobApplicationFile {
+  id            String         @id @default(cuid())
+  applicationId String
+  fileName      String
+  fileUrl       String
+  fileData      Bytes?
+  fileSize      Int
+  fileType      String
+  createdAt     DateTime       @default(now())
+  application   JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+/// Aggregated remote roles from public job board APIs (Remotive, Jobicy, etc.).
+model ExternalJob {
+  id              String                   @id @default(cuid())
+  source          ExternalJobSource
+  externalId      String
+  title           String
+  company         String
+  location        String?
+  remote          Boolean                  @default(true)
+  category        String?
+  salary          String?
+  descriptionHtml String?
+  applyUrl        String?
+  sourceUrl       String?
+  postedAt        DateTime?
+  rawData         Json?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  applications    ExternalJobApplication[]
+
+  @@unique([source, externalId])
+  @@index([source, postedAt])
+  @@index([category])
+  @@index([postedAt])
+}
+
+/// Application captured in-app before redirecting to the original employer apply URL.
+/// Native in-app apply for employer-posted jobs uses JobApplication; ATS integrations (Greenhouse/Lever) can be added later.
+model ExternalJobApplication {
+  id            String                    @id @default(cuid())
+  userId        String?
+  jobId         String
+  status        ExternalApplicationStatus @default(REDIRECTED)
+  firstName     String
+  lastName      String
+  email         String
+  phone         String?
+  resumeUrl     String?
+  coverLetter   String?
+  candidateData Json?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  user          User?                     @relation("ExternalJobApplications", fields: [userId], references: [id], onDelete: SetNull)
+  job           ExternalJob               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId])
+  @@index([email])
+  @@index([userId])
+}
+
+model CalendarBooking {
+  id          String        @id @default(cuid())
+  providerId  String
+  clientId    String
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  status      BookingStatus @default(PENDING)
+  meetingLink String?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  client      User          @relation("ClientCalendarBookings", fields: [clientId], references: [id], onDelete: Cascade)
+  provider    User          @relation("ProviderCalendarBookings", fields: [providerId], references: [id], onDelete: Cascade)
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  attempts  Int      @default(0)
+
+  @@index([email])
+  @@index([code])
+}
+
+model DismissedNotification {
+  id             String   @id @default(cuid())
+  userId         String
+  notificationId String
+  dismissedAt    DateTime @default(now())
+
+  @@unique([userId, notificationId])
+  @@index([userId])
+  @@index([notificationId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  expertId  String
+  clientId  String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  projectId String?
+  client    User     @relation("ClientFeedback", fields: [clientId], references: [id], onDelete: Cascade)
+  expert    User     @relation("ExpertFeedback", fields: [expertId], references: [id], onDelete: Cascade)
+  project   Project? @relation(fields: [projectId], references: [id])
+
+  @@index([expertId])
+  @@index([clientId])
+  @@index([projectId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  message   String
+  createdAt DateTime @default(now())
+  data      Json?
+  title     String   @default("Notification")
+  type      String   @default("system")
+  isRead    Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model ClientNotification {
+  id        String                 @id @default(cuid())
+  clientId  String
+  title     String
+  message   String
+  type      ClientNotificationType
+  data      Json?
+  isRead    Boolean                @default(false)
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+  client    User                   @relation("ClientNotifications", fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([isRead])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model NotificationPreferences {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  email                Boolean  @default(true)
+  push                 Boolean  @default(true)
+  inApp                Boolean  @default(true)
+  messageNotifications Boolean  @default(true)
+  matchNotifications   Boolean  @default(true)
+  bookingNotifications Boolean  @default(true)
+  projectNotifications Boolean  @default(true)
+  systemNotifications  Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model SavedExpert {
+  id         String   @id @default(cuid())
+  consumerId String
+  expertId   String
+  createdAt  DateTime @default(now())
+  consumer   User     @relation("SavedExperts", fields: [consumerId], references: [id], onDelete: Cascade)
+  expert     User     @relation("SavedByConsumers", fields: [expertId], references: [id], onDelete: Cascade)
+
+  @@unique([consumerId, expertId])
+}
+
+model BillingInfo {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  billingAddress     Json
+  bankInfo           Json
+  taxInfo            Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  razorpayCustomerId String?  @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([razorpayCustomerId])
+}
+
+model ActivityLog {
+  id           String       @id @default(cuid())
+  userId       String
+  activityType ActivityType
+  title        String
+  description  String?
+  metadata     Json?
+  createdAt    DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([activityType, createdAt])
+}
+
+/// Minimal, PII-safe storage for expert payout setup via Razorpay Route
+model ExpertBanking {
+  id                      String   @id @default(cuid())
+  userId                  String   @unique
+  razorpayLinkedAccountId String   @unique
+  kycStatus               String
+  ifsc                    String
+  last4                   String
+  panStatus               String
+  panMasked               String?
+  gstin                   String?
+  consentAt               DateTime
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  razorpayRouteProductId  String?
+  razorpayStakeholderId   String?
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([kycStatus])
+}
+
+/// Deliverables defined per project, used for payout units
+model ProjectDeliverable {
+  id                String             @id @default(cuid())
+  projectId         String
+  title             String
+  description       String?
+  amount            Float
+  order             Int
+  status            DeliverableStatus  @default(PENDING)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  dueDate           DateTime?
+  extensionRequests ExtensionRequest[]
+  gatewayPayments   GatewayPayment[]
+  project           Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([status])
+}
+
+/// Extension requests for deliverables
+model ExtensionRequest {
+  id               String                 @id @default(cuid())
+  projectId        String
+  deliverableId    String
+  providerId       String
+  clientId         String
+  reason           String
+  requestedDueDate DateTime
+  status           ExtensionRequestStatus @default(PENDING)
+  messageId        String?                @unique
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  respondedAt      DateTime?
+  client           User                   @relation("ExtensionRequestClient", fields: [clientId], references: [id])
+  deliverable      ProjectDeliverable     @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  project          Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  provider         User                   @relation("ExtensionRequestProvider", fields: [providerId], references: [id])
+
+  @@index([projectId])
+  @@index([deliverableId])
+  @@index([status])
+  @@index([providerId])
+  @@index([clientId])
+}
+
+/// Platform-side record of Razorpay orders and payments for timesheets/deliverables
+model GatewayPayment {
+  id              String               @id @default(cuid())
+  projectId       String
+  timesheetId     String
+  deliverableId   String
+  orderId         String               @unique
+  paymentId       String?              @unique
+  amount          Float
+  currency        String               @default("INR")
+  status          GatewayPaymentStatus @default(CREATED)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  clientUniqueId  String?
+  expertUniqueId  String?
+  paymentUniqueId String?              @unique
+  deliverable     ProjectDeliverable   @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  project         Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  timesheet       Timesheet            @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  transfers       Transfer[]
+
+  @@index([projectId])
+  @@index([timesheetId])
+  @@index([deliverableId])
+  @@index([status])
+}
+
+/// Security deposit payment record for a project (client side payment prior to chat unlock)
+model SecurityPayment {
+  id        String               @id @default(cuid())
+  projectId String
+  orderId   String               @unique
+  paymentId String?              @unique
+  amount    Float
+  currency  String               @default("INR")
+  status    GatewayPaymentStatus @default(CREATED)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  project   Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([status])
+}
+
+/// Razorpay Route transfer to expert (after fees and TDS)
+model Transfer {
+  id                   String         @id @default(cuid())
+  gatewayPaymentId     String
+  transferId           String         @unique
+  linkedAccountId      String
+  expertUserId         String
+  grossAmount          Float
+  platformFeeAmount    Float
+  platformFeeGstAmount Float?
+  tdsAmount            Float
+  netAmount            Float
+  status               TransferStatus @default(RELEASED)
+  notes                String?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  expert               User           @relation(fields: [expertUserId], references: [id], onDelete: Cascade)
+  gatewayPayment       GatewayPayment @relation(fields: [gatewayPaymentId], references: [id], onDelete: Cascade)
+
+  @@index([expertUserId])
+  @@index([status])
+}
+
+/// Aggregated TDS ledger for compliance and Form 16A issuance
+model TDSLedger {
+  id               String    @id @default(cuid())
+  expertUserId     String
+  financialYear    String
+  totalTdsDeducted Float     @default(0)
+  tdsRemitted      Float     @default(0)
+  tdsPending       Float     @default(0)
+  lastRemittedAt   DateTime?
+  expert           User      @relation(fields: [expertUserId], references: [id], onDelete: Cascade)
+
+  @@unique([expertUserId, financialYear])
+}
+
+/// Minimal webhook event record for idempotency and retries (no raw payloads)
+model WebhookEvent {
+  id            String        @id @default(cuid())
+  eventId       String        @unique
+  gateway       String
+  event         String
+  resourceIds   Json
+  signatureHash String
+  status        WebhookStatus @default(PROCESSED)
+  createdAt     DateTime      @default(now())
+  processedAt   DateTime?
+
+  @@index([gateway, event])
+  @@index([status])
+}
+
+model SavedMatch {
+  id                  String   @id @default(cuid())
+  clientId            String
+  providerId          String
+  expertName          String
+  expertTitle         String
+  expertDescription   String
+  expertImageUrl      String?
+  coreCapability      String?
+  subSpecialities     String[]
+  industryExpertise   String[]
+  yearsOfExperience   Int?
+  languages           String[]
+  engagementType      String?
+  generalAvailability String?
+  experience          Json?
+  topExperiences      Json?
+  matchScore          Float?
+  matchReasons        String[]
+  isBookmarked        Boolean  @default(false)
+  clientNotes         String?
+  lastViewedAt        DateTime @default(now())
+  viewCount           Int      @default(1)
+  savedAt             DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([clientId, providerId])
+  @@index([clientId])
+  @@index([providerId])
+  @@index([savedAt])
+}
+
+model InterviewResult {
+  id              String   @id @default(cuid())
+  expertId        String
+  questions       Json
+  answers         Json
+  scores          Json
+  overallScore    Float
+  difficultyLevel String
+  cvAccuracy      Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  contradictions  Json?
+  endReason       String?
+  evaluations     Json?
+  keyClaims       Json?
+  offTopicStrikes Int?     @default(0)
+  phaseHistory    Json?
+  sessionState    Json?
+  transcript      Json?
+  expert          User     @relation("ExpertInterviews", fields: [expertId], references: [id], onDelete: Cascade)
+
+  @@index([expertId])
+  @@index([createdAt])
+  @@index([overallScore])
+  @@index([endReason])
+}
+
+enum ClientNotificationType {
+  JOB_PROPOSAL
+  PROPOSAL_ACCEPTED
+  CLARIFICATION_REQUEST
+  COUNTER_PROPOSAL
+  MESSAGE
+  SYSTEM
+}
+
+enum MatchStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum Role {
+  ADMIN
+  PROVIDER
+  CONSUMER
+}
+
+enum ExpertiseLevel {
+  JUNIOR
+  MID
+  SENIOR
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum BookingStatus {
+  ACTIVE
+  COMPLETED
+  CANCELED
+  PENDING
+}
+
+enum ProviderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum AutoPopulateJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}
+
+enum TimesheetApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DeliverableStatus {
+  PENDING
+  APPROVED
+  PAID
+  IN_PROGRESS
+}
+
+enum ExtensionRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GatewayPaymentStatus {
+  CREATED
+  CAPTURED
+  REFUNDED
+  FAILED
+  HELD
+  RELEASED
+}
+
+enum TransferStatus {
+  RELEASED
+  REVERSED
+  CANCELLED
+}
+
+enum WebhookStatus {
+  PROCESSED
+  FAILED
+}
+
+enum QueryStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ProjectType {
+  ONE_TIME
+  ONGOING
+  CONSULTATION
+}
+
+enum SeniorityLevel {
+  JUNIOR
+  MID
+  SENIOR
+  PRINCIPAL
+}
+
+enum ScopeSize {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum EngagementModel {
+  FIXED
+  HOURLY
+}
+
+enum Visibility {
+  PUBLIC
+  INVITE_ONLY
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+enum BillingCadence {
+  MILESTONE
+  WEEKLY
+  MONTHLY
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ExternalJobSource {
+  REMOTIVE
+  JOBICY
+  REMOTEOK
+  ARBEITNOW
+}
+
+enum ExternalApplicationStatus {
+  REDIRECTED
+}
+
+enum ActivityType {
+  MESSAGE_SENT
+  MESSAGE_RECEIVED
+  JOB_DRAFT_SAVED
+  JOB_POSTED
+  JOB_PUBLISHED
+  PROJECT_CREATED
+  PROJECT_STARTED
+  AI_MATCHMAKING_RUN
+  MATCH_CREATED
+  BOOKING_CREATED
+  PAYMENT_MADE
+  PROFILE_UPDATED
+  EXPERT_VIEWED
+  JOB_APPLICATION_SUBMITTED
+  TIMESHEET_SUBMITTED
+  FILE_SHARED
+}
