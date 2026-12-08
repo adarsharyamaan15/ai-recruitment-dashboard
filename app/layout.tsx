@@ -9,6 +9,7 @@ import { Toaster } from "sonner";
 import { Suspense } from "react";
 import Script from "next/script";
 import ConditionalAnalytics from "@/components/ConditionalAnalytics";
+import GetAppButton from "@/components/GetAppButton";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -192,6 +193,7 @@ export default function RootLayout({
           </Suspense>
           {children}
           <Toaster />
+          <GetAppButton />
           <ConditionalAnalytics />
         </AuthProvider>
       </body>
