@@ -1,163 +1,410 @@
-# AI Recruitment Dashboard
 
-An open-source, self-hostable platform for matching clients with vetted experts: AI-assisted matchmaking, structured expert vetting, AI screening interviews, a jobs board and a shared engagement workspace, with separate dashboards for clients, experts and administrators.
+<div align="center">
 
-Designed and built by **[Adarsh Aryamaan](https://github.com/adarsharyamaan15)**.
+<img src="./banner.png" width="100%" alt="Talsko AI Recruitment Platform"/>
 
-![AI Recruitment Dashboard](assets/cover.png)
+# TALSKO
 
-[Quick start](#quick-start) · [Features](#implemented-features) · [Architecture](#system-architecture) · [API keys](#api-keys) · [Installation](#local-installation) · [API](#api-overview) · [Security](#security-and-privacy) · [Roadmap](#roadmap) · [Contributing](#contributing)
+### Intelligent Recruitment. Connected Expertise.
 
-## Quick start
+An open-source, self-hostable AI recruitment and expert matchmaking platform built to unify talent discovery, screening, hiring and professional engagements.
 
-You only need Node.js 20.9+ and PostgreSQL. No API keys are required to try it.
+<br/>
 
-```bash
-git clone https://github.com/adarsharyamaan15/ai-recruitment-dashboard.git
-cd ai-recruitment-dashboard
-npm ci
-cp .env.example .env        # set DATABASE_URL and NEXTAUTH_SECRET
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
+<img src="https://img.shields.io/badge/DEVELOPMENT-13_MONTHS-192e2a?style=for-the-badge&logo=github&logoColor=efb786"/>
+<img src="https://img.shields.io/badge/EDITION-FINAL-267D8D?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/LICENSE-MIT-65B8AD?style=for-the-badge"/>
+<img src="https://img.shields.io/badge/OPEN_SOURCE-YES-FFB86B?style=for-the-badge"/>
 
-Open http://localhost:3000, hover **Live demo** in the navigation bar and pick **Client**, **Expert** or **Admin** to sign in with sample data in one click.
+<br/>
+
+<img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs"/>
+<img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react"/>
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white"/>
+<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white"/>
+<img src="https://img.shields.io/badge/Prisma-6-2D3748?style=flat-square&logo=prisma"/>
+<img src="https://img.shields.io/badge/OpenAI-Optional-412991?style=flat-square&logo=openai"/>
+
+<br/><br/>
+
+[Quick Start](#quick-start) ·
+[Features](#core-capabilities) ·
+[Architecture](#system-architecture) ·
+[Documentation](#technical-documentation) ·
+[Development](#development-history) ·
+[Report Issue](https://github.com/adarsharyamaan15/ai-recruitment-dashboard/issues)
+
+<br/>
+
+Designed and developed by **[Adarsh Aryamaan](https://github.com/adarsharyamaan15)**
+
+</div>
 
 ---
 
-## Overview
+## > SYSTEM.OVERVIEW
 
-AI Recruitment Dashboard is a Next.js application backed by PostgreSQL. A client describes the work they need in plain language; the platform ranks approved experts against that brief, explains each match, and then carries the engagement through proposals, chat, timesheets, deliverables and (optionally) payments. Experts apply through a multi-step vetting flow and an optional AI screening interview, and administrators approve profiles and oversee activity from a single console.
+Talsko is the culmination of 13 months of independent software development, experimentation and engineering.
 
-The project began as a commercial product and has been rebranded, sanitised and released under the MIT License. Everything runs locally with only PostgreSQL; AI, email, real-time chat and payment providers are optional integrations.
+Originally developed as a commercial recruitment product, Talsko brings together AI-assisted talent discovery, structured expert vetting, conversational screening, job aggregation and complete engagement management within a unified platform.
 
-## Problem statement
+Instead of treating recruitment as a collection of disconnected tools, Talsko connects the entire lifecycle: from discovering the right expert to managing the work that follows.
 
-Hiring specialised, short-term expertise is slow and noisy. Generic job boards return long lists of unvetted profiles, recruiters re-screen the same candidates by hand, and the work that follows (scoping, contracts, time tracking, payouts) is scattered across email and spreadsheets.
+This repository represents the final open-source edition of the project, released under the MIT License with synthetic demonstration data and independently configurable infrastructure.
 
-This project explores a single workflow that:
+<div align="center">
 
-- turns an unstructured brief into a structured requirement and a ranked, explained shortlist;
-- applies consistent screening (vetting form, AI interview, admin approval) before a profile is shown to clients;
-- keeps the engagement itself (proposal, chat, timesheets, deliverables, payments) in the same system as the match.
+<table>
+<tr>
+<td align="center" width="25%">
+<h2>13</h2>
+Months of Development
+</td>
+<td align="center" width="25%">
+<h2>441</h2>
+Original Git Commits
+</td>
+<td align="center" width="25%">
+<h2>205</h2>
+API Route Handlers
+</td>
+<td align="center" width="25%">
+<h2>3</h2>
+Role-Based Dashboards
+</td>
+</tr>
+<tr>
+<td align="center">
+<h2>117</h2>
+Active Development Days
+</td>
+<td align="center">
+<h2>4</h2>
+Remote Job Sources
+</td>
+<td align="center">
+<h2>1</h2>
+Independent Developer
+</td>
+<td align="center">
+<h2>MIT</h2>
+Open Source
+</td>
+</tr>
+</table>
 
-## Implemented features
+</div>
 
-Everything listed here exists in the codebase today. Planned work is listed separately under [Roadmap](#roadmap).
+---
 
-**Clients (`/consumer-dashboard`)**
-- AI matchmaking workspace with saved sessions, follow-up refinement, query insights and per-expert match reasons (`/consumer-dashboard/ai-match`).
-- Browse and search approved experts, save matches, view expert profiles.
-- Post jobs (draft, review, publish, close) and review applications.
-- Project proposals with counter-offers and acceptance, real-time chat with file sharing.
-- Timesheet and worksheet approval, deliverables, extension requests, feedback and reviews.
-- Notifications, support tickets, payment history.
+## > THE.PROBLEM
 
-**Experts (`/provider-dashboard`)**
-- Three-step vetting application: capabilities and sub-specialities, engagement preferences, availability, rates, links and CV upload.
-- AI screening interview with text or voice (speech-to-text and text-to-speech), off-topic and cheating guardrails, and a stored summary (`/interview`).
-- Admin-triggered CV parsing that pre-fills profile fields.
-- Jobs hub combining client-posted roles with remote jobs aggregated from Remotive, Jobicy, Arbeitnow and Remote OK.
-- Engagements, timesheets, worksheets, calendar availability, earnings, payouts and referral pages.
+Hiring specialised expertise is unnecessarily fragmented.
 
-**Administrators (`/admin-dashboard`)**
-- Approval queue for expert profiles (approve, reject, archive, remind), profile editing and CV management.
-- User, client, project, job and payment oversight; landing-search analytics with CSV export.
-- Email centre with templates and broadcasts, email blacklist, support queries, admin-initiated chats.
+Traditional job boards produce long lists of unvetted applicants. Screening is repetitive, matching is often superficial, and the actual work that follows is scattered across messaging applications, spreadsheets, contracts and payment systems.
 
-**Platform**
-- Role-based authentication (NextAuth credentials, JWT sessions) with email verification codes, password reset, login lockout after repeated failures and blacklist checks.
-- Hybrid matching engine: deterministic filtering and scoring over profile data, optionally combined with OpenAI ranking and explanations. Works without an API key.
-- Payments through Razorpay (security deposit, timesheet and deliverable payments, held funds, payouts via Razorpay Route, TDS and GST calculations).
-- Public marketing pages, sitemap, robots, Open Graph metadata and a web manifest.
-- Synthetic demo dataset and a development fallback that shows verification codes on screen when email is not configured.
+Talsko was built to explore a different approach:
 
-## Screenshots and demo
+- Translate natural-language requirements into structured hiring criteria.
+- Discover relevant experts using hybrid intelligent matching.
+- Standardise screening and expert verification.
+- Connect recruitment with the complete engagement lifecycle.
+- Reduce dependency on disconnected external tools.
 
-The repository ships without screenshots of real user data. To explore the interface:
+---
 
-1. Follow [Local installation](#local-installation), including `npm run db:seed`.
-2. Open **Live demo** in the top navigation (or the buttons on `/login`) and choose a role, or sign in with one of the [demo accounts](#demo-accounts). Then visit:
-   - `/consumer-dashboard/ai-match` - describe a project and run AI matchmaking.
-   - `/admin-dashboard` - approve the pending demo expert.
-   - `/provider-dashboard` - the expert workspace.
-   - `/jobs` - client-posted and aggregated remote jobs.
+## Core Capabilities
 
-Static walkthroughs are also available without signing in at `/expert-demo` and on `/how-it-works`.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## Technology stack
+### 01 / AI Talent Matching
 
-| Layer | Technology |
+Hybrid matchmaking combining deterministic filtering, profile scoring and optional OpenAI-powered ranking.
+
+Includes saved sessions, conversational refinement, query insights and individual match explanations.
+
+</td>
+<td width="50%" valign="top">
+
+### 02 / Intelligent Screening
+
+AI-powered conversational interviews with text and voice interaction, speech recognition, voice synthesis, relevance checks and cheating guardrails.
+
+Interview summaries support the expert review process.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 03 / Expert Vetting
+
+Structured multi-step applications covering expertise, availability, rates, engagement preferences, professional links and CV uploads.
+
+Includes administrative approval and AI-assisted CV parsing.
+
+</td>
+<td valign="top">
+
+### 04 / Remote Job Aggregation
+
+A unified jobs hub combining internal job postings with external remote opportunities from Remotive, Jobicy, Arbeitnow and Remote OK.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 05 / Engagement Management
+
+Project proposals, counter-offers, contracts, real-time conversations, file sharing, timesheets, worksheets, deliverables and feedback.
+
+</td>
+<td valign="top">
+
+### 06 / Financial Infrastructure
+
+Optional Razorpay integration supporting security deposits, held funds, payments, expert payouts, platform fees and Indian tax calculations.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 07 / Role-Based Workspaces
+
+Three independent dashboards designed around the workflows of clients, experts and administrators.
+
+Each workspace has dedicated functionality and access controls.
+
+</td>
+<td valign="top">
+
+### 08 / Self-Hosted Architecture
+
+Run the core platform locally with PostgreSQL.
+
+AI, email, real-time messaging and payment integrations are independently configurable and optional.
+
+</td>
+</tr>
+</table>
+
+---
+
+## > APPLICATION.WORKSPACES
+
+### Client Dashboard
+
+`/consumer-dashboard`
+
+| Module | Functionality |
 | --- | --- |
-| Framework | Next.js 15 (App Router), React 19, TypeScript |
-| UI | Tailwind CSS 3, Radix UI primitives (shadcn/ui), Framer Motion, Recharts, Lucide icons |
-| Forms and state | React Hook Form, Zod, Zustand |
-| Data | PostgreSQL, Prisma ORM 6 |
-| Auth | NextAuth 4 (credentials provider, JWT sessions), bcryptjs |
-| AI (optional) | OpenAI Chat Completions, Whisper speech-to-text, TTS |
-| Documents | pdf-parse, pdf2json, Mammoth (DOCX) for CV text extraction |
-| Email (optional) | Resend |
-| Real-time (optional) | Pusher Channels |
-| Payments (optional) | Razorpay Orders and Route |
-| Tooling | ESLint 9, Prettier, Vitest, GitHub Actions |
+| AI Matchmaking | Natural-language expert discovery and ranked recommendations |
+| Expert Directory | Browse, search and save approved experts |
+| Job Management | Draft, review, publish and close job postings |
+| Applications | Review applications to client-posted roles |
+| Proposals | Send offers, negotiate and accept engagements |
+| Messaging | Conversations and file sharing |
+| Work Management | Timesheets, worksheets, deliverables and extensions |
+| Payments | Payment history and engagement payments |
+| Support | Notifications, support tickets and reviews |
 
-## System architecture
+### Expert Dashboard
 
-The application is a single Next.js deployment: React Server and Client Components render the three dashboards and public pages, and 205 route handlers under `app/api` implement the backend. Prisma is the only data-access layer. External providers are called from server code only, and each one is optional.
+`/provider-dashboard`
+
+| Module | Functionality |
+| --- | --- |
+| Expert Profile | Professional information, expertise and availability |
+| Vetting | Structured three-step expert application |
+| AI Interview | Conversational text and voice screening |
+| CV Processing | Admin-triggered AI-assisted profile extraction |
+| Jobs Hub | Internal and aggregated remote opportunities |
+| Engagements | Manage active professional projects |
+| Work Tracking | Timesheets, worksheets and deliverables |
+| Calendar | Availability management |
+| Earnings | Payment records, payouts and referrals |
+
+### Administration Dashboard
+
+`/admin-dashboard`
+
+| Module | Functionality |
+| --- | --- |
+| Expert Approvals | Approve, reject, archive and review profiles |
+| User Management | Oversee clients, experts and accounts |
+| Project Management | Monitor platform engagements |
+| Job Administration | Oversee job listings and activity |
+| Analytics | Landing-search analytics and CSV exports |
+| Email Centre | Templates, broadcasts and blacklist management |
+| Financial Oversight | Payment administration |
+| Support | Support requests and admin-initiated conversations |
+
+---
+
+## > INTELLIGENCE.ENGINE
+
+### Hybrid AI Matchmaking
+
+Talsko does not rely exclusively on a language model to discover suitable experts.
+
+The matching system combines structured profile data, deterministic scoring and optional language-model intelligence.
+
+```mermaid
+flowchart TD
+    A["Natural Language Project Brief"] --> B["Requirement Processing"]
+    B --> C["Approved Expert Database"]
+    C --> D["Deterministic Filtering"]
+    D --> E["Profile Scoring"]
+    E --> F{"OpenAI Configured?"}
+    F -->|Yes| G["AI Ranking and Explanations"]
+    F -->|No| H["Deterministic Ranking"]
+    G --> I["Ranked Expert Shortlist"]
+    H --> I
+    I --> J["Conversational Refinement"]
+    J --> B
+
+    classDef core fill:#192e2a,stroke:#65b8ad,color:#ffffff
+    classDef accent fill:#267d8d,stroke:#65b8ad,color:#ffffff
+    class A,B,C,D,E,H,J core
+    class F,G,I accent
+```
+
+The matching workspace supports:
+
+- Natural-language project descriptions.
+- Structured requirement interpretation.
+- Approved expert filtering.
+- Profile relevance scoring.
+- AI-assisted ranking and explanations.
+- Saved matchmaking sessions.
+- Follow-up conversational refinement.
+- Query insights and pricing summaries.
+
+The deterministic matching engine remains functional without an OpenAI API key.
+
+### AI Screening Pipeline
 
 ```mermaid
 flowchart LR
-    subgraph Browser
-        UI["Next.js pages<br/>client / expert / admin dashboards"]
-        PJS["pusher-js<br/>(optional)"]
-    end
+    A["Expert Application"] --> B["Profile and CV"]
+    B --> C["AI Interview"]
+    C --> D["Text or Voice"]
+    D --> E["Response Evaluation"]
+    E --> F["Interview Summary"]
+    F --> G["Administrative Review"]
+    G --> H["Approved Expert"]
 
-    subgraph NextApp["Next.js server"]
-        MW["middleware.ts<br/>role-based routing"]
-        API["Route handlers<br/>app/api/*"]
-        AUTH["NextAuth<br/>JWT sessions"]
-        MATCH["Matching engine<br/>lib/simple-hybrid-matchmaking"]
-        INT["Interview engine<br/>lib/interview"]
-        JOBS["Job aggregator<br/>lib/jobs"]
-        PAY["Payments<br/>lib/services"]
-    end
-
-    DB[("PostgreSQL<br/>Prisma")]
-
-    subgraph Optional["Optional external services"]
-        OAI["OpenAI"]
-        RES["Resend"]
-        PUS["Pusher Channels"]
-        RZP["Razorpay"]
-        FEEDS["Public job feeds"]
-    end
-
-    UI --> MW --> API
-    API --> AUTH
-    API --> MATCH & INT & JOBS & PAY
-    AUTH --> DB
-    MATCH --> DB
-    INT --> DB
-    JOBS --> DB
-    PAY --> DB
-    API --> DB
-    MATCH -. ranking and reasons .-> OAI
-    INT -. questions, STT, TTS .-> OAI
-    API -. verification and alerts .-> RES
-    API -. events .-> PUS
-    PUS -. live updates .-> PJS
-    PAY -. orders and payouts .-> RZP
-    JOBS -. sync .-> FEEDS
+    classDef node fill:#192e2a,stroke:#65b8ad,color:#ffffff
+    class A,B,C,D,E,F,G,H node
 ```
 
-Key design points:
+The screening engine includes question generation, interview state management, relevance checks, off-topic detection, cheating guardrails and structured interview summaries.
 
-- **Optional providers degrade instead of failing.** Without OpenAI the matcher uses its deterministic scores; without Pusher, events are skipped and pages show new data on the next fetch; without Resend, development servers display verification codes on screen (production refuses to issue codes).
-- **Authorisation** is enforced in route handlers through `getServerSession` and role checks, with shared helpers in `lib/api-auth.ts`. `middleware.ts` handles redirects between dashboards.
-- **Branding and contact details** come from `lib/brand.ts` and environment variables, so a deployment can be renamed without code changes.
+Final expert approval remains an administrative decision.
 
-## Recruitment workflow
+---
+
+## > JOB.AGGREGATION
+
+Talsko integrates multiple public remote job feeds into a unified discovery workspace.
+
+<div align="center">
+
+| Job Source | Integration |
+| :---: | :--- |
+| [Remotive](https://remotive.com/) | Remote job feed |
+| [Jobicy](https://jobicy.com/) | Remote job feed |
+| [Arbeitnow](https://www.arbeitnow.com/) | Job listings API |
+| [Remote OK](https://remoteok.com/) | Remote job feed |
+| Talsko | Internal client-posted jobs |
+
+</div>
+
+```mermaid
+flowchart LR
+    A["Remotive"] --> E["Job Aggregator"]
+    B["Jobicy"] --> E
+    C["Arbeitnow"] --> E
+    D["Remote OK"] --> E
+    E --> F["PostgreSQL"]
+    G["Internal Job Postings"] --> F
+    F --> H["Unified Jobs Hub"]
+
+    classDef node fill:#192e2a,stroke:#65b8ad,color:#ffffff
+    class A,B,C,D,E,F,G,H node
+```
+
+Job synchronisation can be triggered by an administrator or a configured scheduler.
+
+External listings remain subject to the respective providers' terms and attribution requirements.
+
+---
+
+## System Architecture
+
+Talsko uses a unified Next.js application architecture with PostgreSQL persistence and modular external service integrations.
+
+```mermaid
+flowchart TD
+    subgraph FRONTEND["APPLICATION LAYER"]
+        A["Client Dashboard"]
+        B["Expert Dashboard"]
+        C["Admin Dashboard"]
+        D["Public Website"]
+    end
+
+    subgraph SERVER["NEXT.JS SERVER"]
+        E["Role-Based Middleware"]
+        F["API Route Handlers"]
+        G["NextAuth Authentication"]
+        H["Matching Engine"]
+        I["Interview Engine"]
+        J["Job Aggregator"]
+        K["Payment Services"]
+    end
+
+    L[("PostgreSQL / Prisma")]
+
+    subgraph SERVICES["OPTIONAL INTEGRATIONS"]
+        M["OpenAI"]
+        N["Resend"]
+        O["Pusher"]
+        P["Razorpay"]
+        Q["Public Job APIs"]
+    end
+
+    A & B & C & D --> E
+    E --> F
+    F --> G & H & I & J & K
+    G & H & I & J & K --> L
+    F --> L
+    H & I -.-> M
+    F -.-> N & O
+    K -.-> P
+    J -.-> Q
+
+    classDef node fill:#192e2a,stroke:#65b8ad,color:#ffffff
+    classDef accent fill:#267d8d,stroke:#65b8ad,color:#ffffff
+    class A,B,C,D,E,F,G,H,I,J,K,M,N,O,P,Q node
+    class L accent
+```
+
+### Engineering Principles
+
+- **Modular integrations:** external providers are optional and independently configurable.
+- **Graceful degradation:** core matching works without AI credentials.
+- **Role-based access:** server-side authorisation separates client, expert and administrative operations.
+- **Unified persistence:** Prisma provides the database access layer.
+- **Configurable branding:** deployment branding and contact information can be changed through configuration.
+- **Self-hostability:** the platform can operate without proprietary hosted infrastructure.
+
+---
+
+## > ENGAGEMENT.LIFECYCLE
 
 ```mermaid
 sequenceDiagram
@@ -165,314 +412,676 @@ sequenceDiagram
     actor Expert
     actor Admin
     actor Client
-    participant App as AI Recruitment Dashboard
-    participant AI as OpenAI (optional)
+    participant Talsko
+    participant AI as OpenAI (Optional)
 
-    Expert->>App: Sign up and verify email
-    Expert->>App: Complete vetting form and upload CV
-    opt Screening interview
-        Expert->>App: Answer interview questions (text or voice)
-        App->>AI: Generate questions, check relevance, summarise
+    Expert->>Talsko: Register and complete vetting
+    opt AI Screening
+        Expert->>Talsko: Complete interview
+        Talsko->>AI: Process interview responses
     end
-    Admin->>App: Review profile and approve
-    Client->>App: Describe project in AI matchmaking
-    App->>App: Filter and score approved experts
-    App->>AI: Rank shortlist and explain matches
-    App-->>Client: Ranked experts with match reasons
-    Client->>App: Save expert, open chat, send proposal
-    Expert->>App: Accept or counter the proposal
-    loop During the engagement
-        Expert->>App: Submit timesheets and deliverables
-        Client->>App: Approve work
-        App->>App: Calculate fees and payout (Razorpay, optional)
+    Admin->>Talsko: Review and approve expert
+    Client->>Talsko: Describe project requirements
+    Talsko->>Talsko: Filter and score experts
+    opt AI Ranking
+        Talsko->>AI: Rank and explain matches
     end
-    Client->>App: Leave feedback
+    Talsko-->>Client: Ranked expert shortlist
+    Client->>Expert: Send project proposal
+    Expert->>Client: Accept or counter proposal
+    loop Active Engagement
+        Expert->>Talsko: Submit work and timesheets
+        Client->>Talsko: Review and approve
+        Talsko->>Talsko: Calculate fees and payouts
+    end
+    Client->>Talsko: Submit feedback
 ```
 
-## Prerequisites
+---
 
-- **Node.js 20.9 or newer** (CI runs on Node 22; an `.nvmrc` is included).
-- **npm 10 or newer.** npm 11 blocks dependency install scripts unless they are approved; the required approvals are already recorded in `package.json` under `allowScripts`.
-- **PostgreSQL 14 or newer**, running locally or reachable over the network.
-- Optional accounts: OpenAI, Resend, Pusher, Razorpay (see [API keys](#api-keys)).
+## > TECHNOLOGY.INVENTORY
 
-## Local installation
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=nextjs,react,ts,nodejs,postgres,prisma,tailwind,github&perline=8"/>
+
+</div>
+
+<br/>
+
+| Layer | Technologies |
+| --- | --- |
+| Application | Next.js 15, React 19, TypeScript |
+| Interface | Tailwind CSS 3, Radix UI, shadcn/ui |
+| Animation | Framer Motion |
+| Visualisation | Recharts |
+| Icons | Lucide |
+| State and Forms | Zustand, React Hook Form, Zod |
+| Database | PostgreSQL |
+| ORM | Prisma 6 |
+| Authentication | NextAuth 4, JWT, bcryptjs |
+| Artificial Intelligence | OpenAI Chat Completions |
+| Voice Processing | Whisper STT, OpenAI TTS |
+| Document Processing | pdf-parse, pdf2json, Mammoth |
+| Email | Resend |
+| Real-Time Communication | Pusher Channels |
+| Payments | Razorpay Orders and Route |
+| Testing | Vitest |
+| Code Quality | ESLint 9, Prettier |
+| CI | GitHub Actions |
+
+---
+
+## Quick Start
+
+> The core application requires no paid API subscriptions. PostgreSQL and Node.js are sufficient to explore the seeded demo and deterministic matching engine.
+
+### Requirements
+
+- Node.js 20.9 or newer
+- npm 10 or newer
+- PostgreSQL 14 or newer
+- Git
+
+### 01 / Clone
 
 ```bash
 git clone https://github.com/adarsharyamaan15/ai-recruitment-dashboard.git
+
 cd ai-recruitment-dashboard
+```
+
+### 02 / Install
+
+```bash
 npm ci
 ```
 
-Create the configuration file and set at least `DATABASE_URL` and `NEXTAUTH_SECRET`:
+### 03 / Configure
 
 ```bash
 cp .env.example .env
-openssl rand -base64 32   # paste the output into NEXTAUTH_SECRET
 ```
 
-`.env` is read by both Next.js and the Prisma CLI. You can additionally use `.env.local` for values that only Next.js should see.
+Generate an authentication secret:
 
-## API keys
+```bash
+openssl rand -base64 32
+```
 
-The app runs fully without any third-party keys. Each key below switches on an extra capability. Put the values in `.env` and restart `npm run dev`.
+Configure the required values in `.env`:
 
-| Feature | Key(s) | Needed for | Without it |
-| --- | --- | --- | --- |
-| **AI** | `OPENAI_API_KEY` | Match explanations and AI ranking, brief insights, intake suggestions, CV auto-fill, AI screening interviews (questions, speech-to-text, text-to-speech), landing search classification | Matching still works with deterministic scoring; AI-only screens report that AI is not configured |
-| **Email** | `RESEND_API_KEY`, `EMAIL_FROM` | Sign-up verification codes, password reset, approval and rejection emails, admin broadcasts, alerts | In development, codes are shown on screen; in production, verification and password reset are disabled |
-| **Real-time** | `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, `PUSHER_CLUSTER`, `NEXT_PUBLIC_PUSHER_KEY`, `NEXT_PUBLIC_PUSHER_CLUSTER` | Instant chat messages, typing and notification updates | Chat works; new messages appear on refresh or the next poll |
-| **Payments** | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_PLATFORM_ACCOUNT_ID` | Security deposit checkout, timesheet and deliverable payments, expert payouts | Payment actions return a "credentials missing" error; everything else works |
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/talsko"
+NEXTAUTH_SECRET="YOUR_GENERATED_SECRET"
+NEXTAUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+NEXT_PUBLIC_DEMO_MODE="true"
+```
 
-### How to get each key
+Create the PostgreSQL database before running migrations.
 
-**OpenAI** (pay as you go)
-1. Sign in at [platform.openai.com](https://platform.openai.com) and add billing.
-2. Open **API keys**, create a secret key, and set `OPENAI_API_KEY`.
-3. The code uses `gpt-4o-mini` for most calls, plus `tts-1` and `whisper-1` for voice interviews. `TTS_URL`, `TTS_NAME`, `STT_URL` and `STT_NAME` can point to any OpenAI-compatible endpoint.
+### 04 / Initialise Database
 
-**Resend** (free tier available)
-1. Create an account at [resend.com](https://resend.com) and open **API Keys** to create a key for `RESEND_API_KEY`.
-2. For testing, leave `EMAIL_FROM` empty. The shared `onboarding@resend.dev` sender then delivers only to the address that owns the Resend account.
-3. For real users, verify a domain under **Domains** and set `EMAIL_FROM="AI Recruitment Dashboard <no-reply@your-domain.com>"`.
+```bash
+npm run db:migrate
+npm run db:seed
+```
 
-**Pusher Channels** (free sandbox tier)
-1. Create a **Channels** app at [dashboard.pusher.com](https://dashboard.pusher.com).
-2. From **App Keys**, copy `app_id`, `key`, `secret` and `cluster` into the four `PUSHER_*` variables.
-3. Copy `key` and `cluster` again into `NEXT_PUBLIC_PUSHER_KEY` and `NEXT_PUBLIC_PUSHER_CLUSTER`. These two are sent to the browser, so never put the secret there.
+### 05 / Launch
 
-**Razorpay** (India; per-transaction fees)
-1. Create an account at [dashboard.razorpay.com](https://dashboard.razorpay.com) and switch to **Test Mode**.
-2. Under **Account & Settings → API Keys**, generate `RAZORPAY_KEY_ID` (`rzp_test_...`) and `RAZORPAY_KEY_SECRET`.
-3. Payments are confirmed by verifying the checkout signature server-side (`POST /api/payments/verify`), so no webhook endpoint is required. `RAZORPAY_WEBHOOK_SECRET` is read only by a signature helper in `lib/services/razorpay.ts` for future webhook handling and can stay empty.
-4. Payouts to experts use **Razorpay Route**, which must be activated on your account; `RAZORPAY_PLATFORM_ACCOUNT_ID` is the linked account that receives the platform's share.
+```bash
+npm run dev
+```
 
-**No key required:** remote job listings come from the free public APIs of Remotive, Jobicy, Arbeitnow and Remote OK.
+Open:
 
-## Environment variables
+**http://localhost:3000**
 
-`.env.example` documents every variable the code reads, grouped by feature, with the behaviour when a value is missing. Summary:
+Use the Live Demo menu to explore the client, expert or administrator workspace.
+
+---
+
+## > DEMO.ACCESS
+
+The repository includes a synthetic demonstration dataset with 12 experts, 5 jobs and three demo accounts.
+
+| Role | Demo Account | Entry Point |
+| --- | --- | --- |
+| Client | `client@demo.test` | `/login` |
+| Expert | `expert@demo.test` | `/login` |
+| Administrator | `admin@demo.test` | `/login/admin` |
+
+Default demo password:
+
+```text
+demo-password
+```
+
+With demo mode enabled, the Live Demo menu allows one-click sign-in.
+
+> [!WARNING]
+> Demo accounts are intended for isolated demonstration environments only. Disable demo mode and do not seed demo accounts on deployments containing real user data. The demo administrator has full administrative permissions.
+
+### Explore the Application
+
+| Workspace | Route |
+| --- | --- |
+| AI Matchmaking | `/consumer-dashboard/ai-match` |
+| Expert Workspace | `/provider-dashboard` |
+| Administration | `/admin-dashboard` |
+| Jobs Hub | `/jobs` |
+| Expert Walkthrough | `/expert-demo` |
+| Platform Walkthrough | `/how-it-works` |
+
+### Example Matchmaking Query
+
+```text
+We need a senior platform architect to scale our
+Node.js and PostgreSQL payments API on AWS for
+enterprise customers, around 100 USD per hour,
+for a three-month engagement.
+```
+
+The platform returns a ranked expert shortlist. With AI configured, it can additionally generate intelligent ranking and match explanations.
+
+---
+
+## Technical Documentation
+
+The following sections provide configuration, infrastructure and development details for contributors and self-hosted deployments.
+
+<details>
+<summary><b>01 / Environment Variables</b></summary>
+
+<br/>
+
+The complete configuration reference is available in [`.env.example`](.env.example).
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `NEXTAUTH_SECRET` | Yes | Signs session tokens |
-| `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL` | Yes | Public base URL (auth callbacks, email links, metadata) |
-| `NEXT_PUBLIC_DEMO_MODE` | No | `true` enables the one-click **Live demo** sign-in for the seeded accounts |
-| `ALERTS_EMAIL` | No | Private inbox for operational alerts (never shown on the site) |
-| `ADMIN_CODE` | No | Required to self-register an admin account; empty disables it |
-| `CRON_SECRET` | No | Bearer token for scheduled `POST /api/jobs/sync` |
-| `OPENAI_API_KEY`, `TTS_*`, `STT_*` | No | AI matching explanations, suggestions, CV parsing, interviews |
-| `RESEND_API_KEY`, `EMAIL_FROM` | No | Verification codes, approvals, broadcasts |
-| `PUSHER_*`, `NEXT_PUBLIC_PUSHER_*` | No | Real-time chat and notifications |
-| `RAZORPAY_*`, `PLATFORM_FEE_PERCENT`, `PLATFORM_FEE_GST_PERCENT`, `TDS_RATE_PERCENT` | No | Payments, fees and tax calculation |
-| `NEXT_PUBLIC_META_PIXEL_ID`, `META_*` | No | Meta Pixel and Conversions API (production only) |
-| `NEXT_PUBLIC_EXPERT_ALLOWED_REGIONS` | No | Restrict the Indian states experts can select |
+| `DATABASE_URL` | Yes | PostgreSQL connection |
+| `NEXTAUTH_SECRET` | Yes | Session signing |
+| `NEXTAUTH_URL` | Yes | Authentication base URL |
+| `NEXT_PUBLIC_APP_URL` | Yes | Public application URL |
+| `NEXT_PUBLIC_DEMO_MODE` | No | Enable demo sign-in |
+| `OPENAI_API_KEY` | No | AI functionality |
+| `TTS_*`, `STT_*` | No | Voice processing configuration |
+| `RESEND_API_KEY` | No | Email delivery |
+| `EMAIL_FROM` | No | Email sender |
+| `PUSHER_*` | No | Real-time communication |
+| `NEXT_PUBLIC_PUSHER_*` | No | Browser-side Pusher configuration |
+| `RAZORPAY_*` | No | Payment infrastructure |
+| `ADMIN_CODE` | No | Administrative self-registration |
+| `CRON_SECRET` | No | Scheduled job synchronisation |
+| `ALERTS_EMAIL` | No | Operational alerts |
+| `META_*` | No | Meta integrations |
+| `NEXT_PUBLIC_META_PIXEL_ID` | No | Meta Pixel |
+| `NEXT_PUBLIC_EXPERT_ALLOWED_REGIONS` | No | Expert registration regions |
+| `PLATFORM_FEE_PERCENT` | No | Platform fee configuration |
+| `PLATFORM_FEE_GST_PERCENT` | No | GST calculation |
+| `TDS_RATE_PERCENT` | No | TDS calculation |
 
-## Database setup
+Never commit production credentials or private environment files.
 
-Apply the schema and load the synthetic demo data:
+</details>
 
-```bash
-npm run db:migrate   # prisma migrate deploy: applies prisma/migrations
-npm run db:seed      # creates demo accounts, 12 experts and 5 jobs
-```
+<details>
+<summary><b>02 / Optional API Integrations</b></summary>
 
-The migration history starts from a single baseline (`prisma/migrations/0_init`) generated from `prisma/schema.prisma`. When you change the schema, create a new migration with `npm run db:migrate:dev -- --name <change>`. `npm run db:reset` drops and recreates the local database.
+<br/>
 
-### Demo accounts
-
-`npm run db:seed` creates the following accounts. All names, companies and addresses are fictional and use the reserved `.test` domain. The password is `demo-password` unless you set `SEED_DEMO_PASSWORD` before seeding.
-
-| Role | Email | Sign in at |
+| Service | Enables | Behaviour Without Credentials |
 | --- | --- | --- |
-| Admin | `admin@demo.test` | `/login/admin` |
-| Client | `client@demo.test` | `/login` |
-| Expert | `expert@demo.test` | `/login` |
+| OpenAI | AI ranking, CV parsing, screening and voice | Deterministic matching remains available |
+| Resend | Verification, password reset and email | Development verification codes appear on screen; production verification and reset are disabled |
+| Pusher | Live messages and notifications | Updates appear on refresh or subsequent polling |
+| Razorpay | Payments, deposits and payouts | Payment operations are unavailable |
 
-With `NEXT_PUBLIC_DEMO_MODE="true"` (the default in `.env.example`) you do not need the password at all: the **Live demo** menu in the navigation bar and the buttons on `/login` sign you straight into each account.
+### OpenAI
 
-The seed refuses to run when `NODE_ENV=production` unless `ALLOW_PRODUCTION_SEED=true` is set. On a public deployment that stores real data, set `NEXT_PUBLIC_DEMO_MODE="false"` and do not seed these accounts: the demo admin has full administrator rights.
+Create an API key at [platform.openai.com](https://platform.openai.com).
 
-## Running the application
+```env
+OPENAI_API_KEY="YOUR_KEY"
+```
+
+The documented implementation uses `gpt-4o-mini`, `tts-1` and `whisper-1`.
+
+Compatible voice endpoints can be configured through `TTS_URL`, `TTS_NAME`, `STT_URL` and `STT_NAME`.
+
+### Resend
+
+Create an API key at [resend.com](https://resend.com).
+
+```env
+RESEND_API_KEY="YOUR_KEY"
+EMAIL_FROM="Talsko <no-reply@your-domain.com>"
+```
+
+Verify your sending domain before delivering emails to real users.
+
+### Pusher
+
+Create a Channels application at [dashboard.pusher.com](https://dashboard.pusher.com).
+
+```env
+PUSHER_APP_ID=""
+PUSHER_KEY=""
+PUSHER_SECRET=""
+PUSHER_CLUSTER=""
+NEXT_PUBLIC_PUSHER_KEY=""
+NEXT_PUBLIC_PUSHER_CLUSTER=""
+```
+
+Never expose the Pusher secret through a public environment variable.
+
+### Razorpay
+
+Configure test-mode credentials at [dashboard.razorpay.com](https://dashboard.razorpay.com).
+
+```env
+RAZORPAY_KEY_ID=""
+RAZORPAY_KEY_SECRET=""
+RAZORPAY_PLATFORM_ACCOUNT_ID=""
+```
+
+Razorpay Route activation is required for expert payouts.
+
+Checkout signatures are verified server-side. The webhook secret is reserved for the documented webhook signature helper.
+
+External services may incur usage charges.
+
+</details>
+
+<details>
+<summary><b>03 / Database and Migrations</b></summary>
+
+<br/>
 
 ```bash
-npm run dev          # development server on http://localhost:3000
-npm run build        # production build (runs prisma generate first)
-npm start            # serve the production build
+# Apply migrations
+npm run db:migrate
+
+# Seed synthetic demo data
+npm run db:seed
+
+# Create a development migration
+npm run db:migrate:dev -- --name your_change
+
+# Reset the local database
+npm run db:reset
 ```
 
-Quality checks:
+The public repository uses a consolidated baseline migration under `prisma/migrations/0_init`.
+
+The database schema is defined in `prisma/schema.prisma`.
+
+The seed refuses to run in production unless `ALLOW_PRODUCTION_SEED=true` is explicitly configured.
+
+`SEED_DEMO_PASSWORD` can override the default demo password.
+
+> [!CAUTION]
+> The database reset command deletes existing database contents. Only use it against disposable local databases.
+
+</details>
+
+<details>
+<summary><b>04 / Development Commands</b></summary>
+
+<br/>
 
 ```bash
-npm run lint         # ESLint
-npm run typecheck    # TypeScript, no emit
-npm test             # Vitest unit tests
-npm run format:check # Prettier (formatting is not enforced in CI yet)
+# Development
+npm run dev
+
+# Production build
+npm run build
+
+# Production server
+npm start
+
+# Linting
+npm run lint
+
+# TypeScript checks
+npm run typecheck
+
+# Unit tests
+npm test
+
+# Formatting checks
+npm run format:check
 ```
 
-## Example usage
+CI uses Node.js 22. An `.nvmrc` is included.
 
-**Find an expert for a project.** Sign in as the demo client, open **Match** on the dashboard and describe the work, for example:
+Unit tests cover payout calculations, rate normalisation, validation, sanitisation, interview guardrails and security helpers.
 
-> We need a senior platform architect to scale our Node.js and PostgreSQL payments API on AWS for enterprise customers, around 100 USD per hour, for three months.
+Formatting is not currently enforced in CI.
 
-The workspace returns ranked experts with match percentages and reasons. With the demo data and no OpenAI key, the platform architect profile ranks first. Save an expert, start a chat and send a project proposal.
+</details>
 
-**Approve an expert.** Sign in as the demo admin at `/login/admin`. The pending profile (Daniel Novak) appears in **Pending Approvals**; approving it makes the profile visible in client search.
+<details>
+<summary><b>05 / API Reference</b></summary>
 
-**Sync remote jobs.** As an admin, or from a scheduler with `CRON_SECRET` set:
+<br/>
 
-```bash
-curl -X POST http://localhost:3000/api/jobs/sync -H "Authorization: Bearer $CRON_SECRET"
-```
+The backend consists of 205 documented Next.js API route handlers.
 
-## Project structure
+The following table summarises the major API groups rather than listing every individual endpoint.
 
-```
-.
-├── app/                     Next.js App Router
-│   ├── (auth)/              Login and sign-up screens (client, expert, admin)
-│   ├── admin-dashboard/     Admin console
-│   ├── consumer-dashboard/  Client workspace (AI match, jobs, chats, timesheets, payments)
-│   ├── provider-dashboard/  Expert workspace (engagements, jobs, earnings, settings)
-│   ├── expert-vetting/      Multi-step expert application
-│   ├── interview/           AI screening interview
-│   ├── api/                 Route handlers (205 endpoints)
-│   └── ...                  Public and marketing pages
-├── components/              Shared UI (ui/ holds shadcn primitives)
-├── lib/                     Domain logic
-│   ├── brand.ts             Product name, URLs and contact settings
-│   ├── api-auth.ts          Admin / cron authorisation helpers
-│   ├── simple-hybrid-matchmaking.ts, ai-matchmaking.ts, ai-match-*.ts   Matching engine
-│   ├── interview/           Interview state, prompts, guardrails, extraction
-│   ├── jobs/                Remote job feed adapters and sync
-│   └── services/            Payments, payouts, deliverables, billing validation
-├── prisma/                  schema.prisma, migrations, seed.ts
-├── public/                  Static assets, demo avatars, service worker
-├── tests/unit/              Vitest unit tests
-├── docs/                    Subsystem notes (matching, interviews, payments)
-└── assets/                  Repository artwork
-```
+| API Group | Responsibility |
+| --- | --- |
+| `/api/auth/*` | Authentication and verification |
+| `/api/consumer/*` | Client dashboard and matching |
+| `/api/client/*` | Client operations |
+| `/api/provider/*` | Expert profiles and engagements |
+| `/api/admin/*` | Administrative operations |
+| `/api/ai/*` | AI processing |
+| `/api/ai-matchmaking/*` | Matchmaking |
+| `/api/interview/*` | AI screening |
+| `/api/jobs/*` | Job management and sync |
+| `/api/remote-jobs/*` | External job listings |
+| `/api/projects/*` | Project management |
+| `/api/project-proposals/*` | Proposals and negotiations |
+| `/api/deliverables/*` | Work deliverables |
+| `/api/timesheet*` | Time tracking |
+| `/api/worksheet` | Worksheet management |
+| `/api/payments/*` | Payment operations |
+| `/api/conversations` | Conversations |
+| `/api/messages/*` | Messaging |
+| `/api/notifications/*` | Notification management |
 
-## API overview
+Protected endpoints use NextAuth session authentication and return `401` or `403` when access is denied.
 
-All endpoints are Next.js route handlers under `/api`. They exchange JSON, authenticate with the NextAuth session cookie, and return `401` or `403` when the caller is not allowed. There is no separate public API or versioning yet.
+There is no separately versioned public API.
 
-| Group | Endpoints | Access | Responsibility |
-| --- | --- | --- | --- |
-| `/api/auth/*` | 7 | Public | Sign-up, email codes, verification, password reset, NextAuth |
-| `/api/consumer/*`, `/api/client/*` | 30 | Client | Dashboard data, AI match sessions, projects, matches, timesheets |
-| `/api/provider/*` | 32 | Expert | Profile, vetting steps, projects, calendar, earnings, payouts |
-| `/api/admin/*` | 37 | Admin | Approvals, users, CVs, jobs, payments, email centre, support |
-| `/api/ai/*`, `/api/ai-matchmaking/*`, `/api/match` | 9 | Mixed | Landing search, suggestions, match previews and runs |
-| `/api/interview/*` | 8 | Expert | Interview questions, turns, relevance checks, STT and TTS |
-| `/api/jobs/*`, `/api/remote-jobs/*` | 12 | Mixed | Job CRUD, applications, browsing, feed sync |
-| `/api/projects/*`, `/api/project-proposals/*`, `/api/deliverables/*` | 14 | Client / expert | Proposals, contracts, deliverables, security deposit |
-| `/api/timesheet*`, `/api/worksheet` | 9 | Client / expert | Time tracking and approvals |
-| `/api/payments/*` | 3 | Client / admin | Razorpay verification and fund release |
-| `/api/conversations`, `/api/messages/*`, `/api/send-message`, `/api/get-messages`, `/api/chat-files/*`, `/api/pusher/auth` | 8 | Signed in | Chat, attachments, real-time channel auth |
-| `/api/notifications/*`, `/api/client-notifications/*` | 8 | Signed in | Notification feeds and preferences |
-
-Example: create an AI match session and send a brief as a signed-in client.
+### Create Matchmaking Session
 
 ```http
 POST /api/consumer/ai-match-sessions
 Content-Type: application/json
 
-{ "title": "Scale payments API" }
+{
+  "title": "Scale payments API"
+}
 ```
+
+### Send Matchmaking Message
 
 ```http
 POST /api/consumer/ai-match-sessions/{sessionId}/message
 Content-Type: application/json
 
-{ "text": "Senior platform architect to scale a Node.js and PostgreSQL API on AWS" }
+{
+  "text": "Senior platform architect for Node.js and PostgreSQL"
+}
 ```
 
-The second call responds with `matches`, `queryInsights`, `pricingSummary` and the updated conversation. See `docs/ai-matchmaking-system.md` for scoring details.
+The response includes matches, query insights, pricing information and the updated conversation.
 
-## Security and privacy
+See [matching system documentation](docs/ai-matchmaking-system.md) for additional details.
 
-- **Secrets** live only in environment variables. `.env*` files are git-ignored except `.env.example`, and the repository was scanned with Gitleaks before publication.
-- **Authentication:** passwords are hashed with bcrypt; non-admin accounts lock for 30 minutes after three failed logins; verification codes expire after 10 minutes and are invalidated after five wrong attempts.
-- **Email verification fails closed:** in production, the code endpoints return `503` if no email provider is configured instead of exposing codes.
-- **Admin access** requires an `ADMIN` role checked on the server. The `?key=` query parameter on the hidden admin pages is UI obscurity only and is not a security boundary.
-- **Personal data:** the platform stores CVs (including file contents in the database), phone numbers, rates and chat messages. Operators are responsible for consent, retention and deletion policies, and for replacing the template Terms and Privacy pages.
-- **Caching:** the service worker caches only static assets, never pages or API responses.
-- **Third-party processing:** when configured, CV text, interview answers and project briefs are sent to OpenAI, and emails to Resend.
+### Synchronise Remote Jobs
 
-Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+```bash
+curl -X POST http://localhost:3000/api/jobs/sync \
+  -H "Authorization: Bearer $CRON_SECRET"
+```
 
-## External services and costs
+</details>
 
-The software is free. These optional providers bill separately under their own terms:
+<details>
+<summary><b>06 / Repository Structure</b></summary>
 
-| Service | Used for | Cost model |
-| --- | --- | --- |
-| OpenAI | Matching explanations, suggestions, CV parsing, interviews, TTS and STT | Pay per token / per audio minute |
-| Resend | Transactional and broadcast email | Free tier, then paid plans |
-| Pusher Channels | Real-time chat and notifications | Free sandbox tier, then paid plans |
-| Razorpay | Payments and payouts (India) | Per-transaction fees |
-| Remotive, Jobicy, Arbeitnow, Remote OK | Remote job listings | Free public APIs, subject to each provider's terms and attribution rules |
-| PostgreSQL hosting, Vercel or other hosting | Running the app | Depends on provider |
+<br/>
 
-## Known limitations
+```text
+ai-recruitment-dashboard/
+│
+├── app/
+│   ├── (auth)/
+│   ├── admin-dashboard/
+│   ├── consumer-dashboard/
+│   ├── provider-dashboard/
+│   ├── expert-vetting/
+│   ├── interview/
+│   └── api/
+│
+├── components/
+│   └── ui/
+│
+├── lib/
+│   ├── brand.ts
+│   ├── api-auth.ts
+│   ├── simple-hybrid-matchmaking.ts
+│   ├── ai-matchmaking.ts
+│   ├── interview/
+│   ├── jobs/
+│   └── services/
+│
+├── prisma/
+│   ├── schema.prisma
+│   ├── migrations/
+│   └── seed.ts
+│
+├── public/
+├── tests/
+│   └── unit/
+├── docs/
+├── assets/
+├── .env.example
+├── banner.png
+├── README.md
+└── LICENSE
+```
 
-- **No end-to-end tests yet.** Unit tests cover payout maths, rate normalisation, validators, sanitisers, interview guardrails and the security helpers, but the dashboards and API flows have no automated coverage.
-- **Email verification is enforced by the sign-up UI, not by the sign-up endpoints.** Accounts can be created through the API without a verified address.
-- **The public text-to-speech endpoint (`/api/public/tts`) has no rate limiting**, so an exposed deployment with an OpenAI key can incur costs.
-- Payments target Razorpay and Indian tax rules (TDS, GST); other gateways and regions need new adapters.
-- Several dashboard pages are very large single components (the admin dashboard page alone is about 6,500 lines) and would benefit from being split.
-- ESLint reports 43 warnings, mostly `react-hooks/exhaustive-deps`, left in place to avoid behaviour changes.
-- Without Pusher, chat updates appear on refresh or the page's next fetch rather than instantly.
-- Marketing pages contain placeholder copy, sample testimonials and illustrative figures that deployers should replace.
-- `next lint` has been replaced by the ESLint CLI, but `eslint-config-next` is still loaded through the legacy compatibility layer.
+</details>
 
-## Development history
+<details>
+<summary><b>07 / External Services and Operating Costs</b></summary>
 
-The figures below come from the Git history and migration files of the original private repository.
+<br/>
 
-| Period | Activity |
+Talsko itself is free and open source.
+
+| Service | Cost Model |
 | --- | --- |
-| 23 May 2025 | Earliest database migration timestamp (schema work before the first commit in the repository) |
-| 5 Jun 2025 | First commit |
-| Jun - Sep 2025 | Most intensive build-out: 234 commits across marketplace, vetting, matching, chat and timesheets |
-| 22 Oct 2025 | Repository re-initialised after Git corruption and merged with the remote history |
-| Nov 2025 | Razorpay payment integration added |
-| Dec 2025 | Job posting workflow changes; AI interview endpoints and interview guardrail engine added |
-| Jan - Mar 2026 | Continued fixes and the AI matchmaking session workspace (March 2026) |
-| 4 Jun 2026 | Last commit; remote job aggregation and sync added |
-| Dec 2026 | Open-source preparation: rebranding, sanitisation, security fixes, tests, documentation |
+| OpenAI | Usage-based AI and audio charges |
+| Resend | Free tier and paid plans |
+| Pusher | Free sandbox and paid plans |
+| Razorpay | Transaction fees |
+| Remote Job APIs | Public feeds, subject to provider terms |
+| PostgreSQL Hosting | Depends on hosting provider |
+| Application Hosting | Depends on deployment provider |
 
-In total the original repository has 441 commits on 117 distinct days over about twelve months (5 June 2025 to 4 June 2026), all by one author. Because the history was re-initialised in October 2025, earlier commits are kept separately and file-level dates before then are not reliable. The public repository starts with a fresh history; the original history is not published because it contains private data.
+No paid third-party integration is required to explore the core seeded demonstration locally.
 
-## Roadmap
+</details>
 
-Planned work, not yet implemented:
+---
 
-- End-to-end tests (Playwright) for sign-up, vetting, matching and proposal flows.
-- Server-side enforcement of email verification at sign-up.
-- Rate limiting for public AI endpoints and authentication routes.
-- Splitting the largest dashboard pages into smaller components.
-- Pluggable payment and email providers (Stripe, SMTP).
-- Docker Compose setup for one-command local start.
-- Candidate pipeline views (stages, interview scheduling) for in-house recruiting teams.
-- Internationalisation of the UI.
+## > SECURITY.AND.PRIVACY
 
-## Contributing
+The public edition was prepared separately from the original private commercial repository.
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, coding conventions and pull request checklist, and use the issue templates for bugs and feature requests.
+According to the release preparation documentation:
 
-## License
+- Production secrets were excluded from publication.
+- Environment files are ignored except `.env.example`.
+- Gitleaks was used to scan the repository before publication.
+- Demonstration records are synthetic.
+- The original private Git history was not published.
 
-Released under the [MIT License](LICENSE). Third-party dependencies keep their own licences. Notably, the `sharp` image library installs LGPL-3.0 libvips binaries, and `@vercel/analytics` is MPL-2.0. Neither is vendored in this repository.
+### Application Security
 
-## Author and acknowledgements
+- Password hashing through bcrypt.
+- JWT-based authentication.
+- Server-side role checks.
+- Non-admin account lockout after three failed login attempts.
+- Verification codes expire after ten minutes.
+- Verification codes are invalidated after five incorrect attempts.
+- Production verification endpoints fail closed without an email provider.
+- Service worker caching is limited to static assets.
 
-**AI Recruitment Dashboard** was designed and built by **Adarsh Aryamaan**.
+The hidden administrative URL parameter is not an authentication or authorisation boundary.
 
-- GitHub: [@adarsharyamaan15](https://github.com/adarsharyamaan15)
-- Questions and bug reports: [GitHub Issues](https://github.com/adarsharyamaan15/ai-recruitment-dashboard/issues)
+### Deployment Responsibilities
 
-Thanks to the maintainers of Next.js, Prisma, Radix UI, shadcn/ui, Tailwind CSS and the other open-source libraries this project depends on, and to Remotive, Jobicy, Arbeitnow and Remote OK for their public job APIs.
+Operators are responsible for securing their deployment, managing personal data, configuring consent and retention policies, and replacing template legal documents.
+
+When configured, external AI providers may process CV text, interview answers and project briefs.
+
+Report security concerns privately using [SECURITY.md](SECURITY.md).
+
+---
+
+## > KNOWN.LIMITATIONS
+
+This repository represents the final edition of the original project, not a claim of complete production hardening.
+
+<details>
+<summary><b>View engineering limitations and deployment considerations</b></summary>
+
+<br/>
+
+- End-to-end dashboard and API tests have not been implemented.
+- Email verification is enforced by the signup interface but not by every signup endpoint.
+- The public text-to-speech endpoint lacks rate limiting.
+- Payments are designed around Razorpay and Indian tax requirements.
+- Several dashboard components remain large and would benefit from modularisation.
+- The original release documentation records 43 ESLint warnings, primarily related to React hook dependencies.
+- Real-time messaging requires Pusher for instant updates.
+- Marketing pages contain placeholder content and illustrative figures.
+- ESLint uses the legacy Next.js configuration compatibility layer.
+
+Before deploying with real user data, address server-side verification enforcement, rate limiting, demo-account removal and deployment-specific security requirements.
+
+</details>
+
+---
+
+## Development History
+
+<div align="center">
+
+### 13 Months. One Developer. One Complete Platform.
+
+</div>
+
+Talsko was developed independently, beginning with database architecture and evolving into a complete recruitment and professional engagement platform.
+
+The project went through multiple iterations across matchmaking, authentication, vetting, messaging, job discovery, financial infrastructure and administrative tooling.
+
+```mermaid
+timeline
+    title Talsko Development Journey
+    May 2025 : Initial database architecture
+    June 2025 : First Git commit
+    June - September 2025 : Marketplace development
+                          : Expert vetting
+                          : Matching and messaging
+                          : Timesheets
+    October 2025 : Repository recovery
+    November 2025 : Razorpay integration
+    December 2025 : AI screening interviews
+                  : Interview guardrails
+    January - March 2026 : Platform refinements
+                         : AI matchmaking workspace
+    June 2026 : Remote job aggregation
+              : Final original development commit
+    December 2026 : Open-source preparation
+                  : Sanitisation and documentation
+```
+
+### Original Engineering Record
+
+| Metric | Value |
+| --- | --- |
+| Earliest database migration | 23 May 2025 |
+| First original Git commit | 5 June 2025 |
+| Final original development commit | 4 June 2026 |
+| Original commits | 441 |
+| Distinct development days | 117 |
+| Commits during June to September 2025 | 234 |
+| Original authors | 1 |
+| API route handlers | 205 |
+
+The overall development effort spans approximately 13 months, including initial work outside the recorded Git history.
+
+The original repository's recorded commit history covers approximately twelve months.
+
+The public repository begins with a clean history because the original private repository contained sensitive commercial information.
+
+---
+
+## > FUTURE.EXTENSIONS
+
+The original Talsko development cycle is complete.
+
+The following areas are potential extensions for independent developers and open-source contributors, rather than promised future releases.
+
+- [ ] Playwright end-to-end testing
+- [ ] Server-side email verification enforcement
+- [ ] API rate limiting
+- [ ] Dashboard component modularisation
+- [ ] Additional payment providers
+- [ ] Additional email providers
+- [ ] Docker Compose deployment
+- [ ] In-house candidate pipeline management
+- [ ] Internationalisation
+
+---
+
+## > OPEN.SOURCE
+
+Talsko is released to allow developers to explore, learn from, modify and extend the platform.
+
+Contributions, forks and independent deployments are welcome.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions and contribution guidelines.
+
+- [Report a bug](https://github.com/adarsharyamaan15/ai-recruitment-dashboard/issues)
+- [Explore the source](https://github.com/adarsharyamaan15/ai-recruitment-dashboard)
+- [Security policy](SECURITY.md)
+
+### License
+
+Released under the [MIT License](LICENSE).
+
+Third-party dependencies retain their respective licences, including the documented LGPL-3.0 libvips binaries associated with `sharp` and the MPL-2.0 `@vercel/analytics` dependency.
+
+---
+
+## > AUTHOR
+
+<div align="center">
+
+<a href="https://github.com/adarsharyamaan15">
+<img src="https://github.com/adarsharyamaan15.png" width="90" alt="Adarsh Aryamaan"/>
+</a>
+
+### Adarsh Aryamaan
+
+Independent Developer
+
+Artificial Intelligence · Autonomous Systems · Software Engineering
+
+<a href="https://github.com/adarsharyamaan15">
+<img src="https://img.shields.io/badge/GitHub-192e2a?style=for-the-badge&logo=github&logoColor=efb786"/>
+</a>
+
+<a href="https://www.linkedin.com/in/adarsh-aryamaan">
+<img src="https://img.shields.io/badge/LinkedIn-267D8D?style=for-the-badge&logo=linkedin&logoColor=white"/>
+</a>
+
+<br/><br/>
+
+<sub>13 MONTHS OF BUILDING, BREAKING, LEARNING AND REBUILDING.</sub>
+
+<br/><br/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:192e2a,50:267D8D,100:65B8AD&height=120&section=footer" width="100%"/>
+
+</div>
